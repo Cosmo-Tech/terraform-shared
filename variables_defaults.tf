@@ -18,8 +18,8 @@ variable "traefik_image_tag" { default = "3.7.1" }
 ## CloudNative-PG ("cnpg", = PostgreSQL)
 variable "cnpg_deploy" { default = true }
 variable "cnpg_chart_name" { default = "cloudnative-pg" }
-variable "cnpg_chart_tag" { default = "0.29.0-fips" }
-variable "cnpg_image_tag" { default = "1.30.0" }
+variable "cnpg_chart_tag" { default = "0.29.2-fips" }
+variable "cnpg_image_tag" { default = "1.30.2-r2" }
 
 
 ## Harbor
@@ -37,8 +37,8 @@ variable "harbor_redis_image_tag" { default = "8.6.3" }
 ## Keycloak
 variable "keycloak_deploy" { default = true }
 variable "keycloak_chart_name" { default = "keycloak" }
-variable "keycloak_chart_tag" { default = "25.3.2" }
-variable "keycloak_image_tag" { default = "26.7.3" }
+variable "keycloak_chart_tag" { default = "25.3.6" }
+variable "keycloak_image_tag" { default = "26.8.2" }
 
 
 ## kube-prometheus-stack
@@ -76,7 +76,7 @@ variable "chart_repository_prefix" { default = "proxy-chainguard-charts/" }
 variable "image_repository_prefix" { default = "proxy-chainguard/cosmotech" }
 
 variable "postgresql_image_name" { default = "postgres-cloudnative-pg-fips" }
-variable "postgresql_image_tag" { default = "18.4" }
+variable "postgresql_image_tag" { default = "18.6" }
 
 variable "generic_shell_image_name" { default = "os-shell-iamguarded" }
 variable "generic_shell_image_tag" { default = "latest" }
