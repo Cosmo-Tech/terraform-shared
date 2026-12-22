@@ -38,7 +38,7 @@ variable "harbor_redis_image_tag" { default = "8.6.3" }
 variable "keycloak_deploy" { default = true }
 variable "keycloak_chart_name" { default = "keycloak" }
 variable "keycloak_chart_tag" { default = "25.3.6" }
-variable "keycloak_image_tag" { default = "26.8.2" }
+variable "keycloak_image_tag" { default = "26.8.3" }
 
 
 ## kube-prometheus-stack
