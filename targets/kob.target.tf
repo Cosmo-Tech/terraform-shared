@@ -55,7 +55,7 @@ module "storage_kob" {
   region             = var.cluster_region
   cloud_provider     = var.cloud_provider
   create_pvc         = each.value.create_pvc
-  persistence_type = "local-path-provisionner"
+  persistence_type   = "local-path-provisionner"
 
   depends_on = [
     module.kube_namespaces,

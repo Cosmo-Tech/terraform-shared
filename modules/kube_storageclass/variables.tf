@@ -44,6 +44,7 @@ variable "storageclass_provisioner_aws" {
 variable "storageclass_provisioner_kob" {
   description = "Provisioner for kob environments"
   type        = string
-  # default     = "kubernetes.io/no-provisioner"
-  default = "driver.longhorn.io"
+  default = "rancher.io/local-path"
+  # default = "driver.longhorn.io"
+  # default = "kubernetes.io/no-provisioner"
 }

@@ -28,7 +28,7 @@ resource "kubernetes_storage_class" "cosmotech_retain" {
   )
 
   reclaim_policy         = "Retain"
-  allow_volume_expansion = true
+  allow_volume_expansion = !local.is_kob
   volume_binding_mode    = "WaitForFirstConsumer"
 }
 

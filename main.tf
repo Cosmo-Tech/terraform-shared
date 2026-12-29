@@ -74,7 +74,7 @@ module "kube_namespaces" {
 
   namespaces = [
     "traefik",
-    "cert-manager",
+    # "cert-manager",
     "cnpg-system",
     "monitoring",
     "keycloak",
@@ -145,6 +145,12 @@ module "chart_traefik" {
   lb_annotations = local.lb_annotations
   platform_lb_ip = local.lb_ip
 
+  cloud_provider           = var.cloud_provider
+  cluster_domain           = local.cluster_domain
+  certificate_email        = var.certificate_email
+  generic_shell_image_name = var.generic_shell_image_name
+  generic_shell_image_tag  = var.generic_shell_image_tag
+
   depends_on = [
     module.kube_namespaces,
     module.registry_authentication,
@@ -153,39 +159,39 @@ module "chart_traefik" {
 }
 
 
-module "chart_cert_manager" {
-  count = var.cert_manager_deploy == true ? 1 : 0
+# module "chart_cert_manager" {
+#   count = var.cert_manager_deploy == true ? 1 : 0
 
-  source = "./modules/chart_cert_manager"
+#   source = "./modules/chart_cert_manager"
 
-  namespace = "cert-manager"
+#   namespace = "cert-manager"
 
-  image_registry             = var.image_registry
-  image_registry_auth_secret = var.image_registry_auth_secret
-  image_repository_prefix    = var.image_repository_prefix
+#   image_registry             = var.image_registry
+#   image_registry_auth_secret = var.image_registry_auth_secret
+#   image_repository_prefix    = var.image_repository_prefix
 
 
-  chart_repository       = "oci://${var.image_registry}/${var.chart_repository_prefix}"
-  chart_name             = var.cert_manager_chart_name
-  chart_tag              = var.cert_manager_chart_tag
-  chart_release          = "cert-manager"
-  cert_manager_image_tag = var.cert_manager_image_tag
+#   chart_repository       = "oci://${var.image_registry}/${var.chart_repository_prefix}"
+#   chart_name             = var.cert_manager_chart_name
+#   chart_tag              = var.cert_manager_chart_tag
+#   chart_release          = "cert-manager"
+#   cert_manager_image_tag = var.cert_manager_image_tag
 
-  dns_challenge_provider = var.dns_challenge_provider
-  # service_annotations    = local.cloud_identity
-  # service_annotations    = tostring(local.cloud_identity)
-  # service_annotations = replace(replace(jsonencode(local.cloud_identity), "\"", ""), ":", "=")
-  service_annotations = yamlencode(local.cloud_identity)
-  cloud_provider      = var.cloud_provider
-  cluster_domain      = local.cluster_domain
-  certificate_email   = var.certificate_email
+#   dns_challenge_provider = var.dns_challenge_provider
+#   # service_annotations    = local.cloud_identity
+#   # service_annotations    = tostring(local.cloud_identity)
+#   # service_annotations = replace(replace(jsonencode(local.cloud_identity), "\"", ""), ":", "=")
+#   service_annotations = yamlencode(local.cloud_identity)
+#   cloud_provider      = var.cloud_provider
+#   cluster_domain      = local.cluster_domain
+#   certificate_email   = var.certificate_email
 
-  depends_on = [
-    module.kube_namespaces,
-    module.chart_traefik,
-    time_sleep.timer,
-  ]
-}
+#   depends_on = [
+#     module.kube_namespaces,
+#     module.chart_traefik,
+#     time_sleep.timer,
+#   ]
+# }
 
 
 module "chart_cnpg" {
@@ -254,7 +260,7 @@ module "chart_harbor" {
     module.kube_namespaces,
     module.storageclass,
     module.chart_traefik,
-    module.chart_cert_manager,
+    # module.chart_cert_manager,
     module.chart_cnpg,
     time_sleep.timer,
   ]
@@ -291,7 +297,7 @@ module "chart_keycloak" {
     module.kube_namespaces,
     module.storageclass,
     module.chart_traefik,
-    module.chart_cert_manager,
+    # module.chart_cert_manager,
     module.chart_cnpg,
     time_sleep.timer,
   ]
@@ -329,7 +335,7 @@ module "chart_prometheus_stack" {
     module.kube_namespaces,
     module.storageclass,
     module.chart_traefik,
-    module.chart_cert_manager,
+    # module.chart_cert_manager,
     time_sleep.timer,
   ]
 }
@@ -374,17 +380,17 @@ module "chart_superset" {
   depends_on = [
     module.kube_namespaces,
     module.chart_traefik,
-    module.chart_cert_manager,
+    # module.chart_cert_manager,
     module.chart_cnpg,
     time_sleep.timer,
   ]
 }
 
 
-module "workload_scheduler" {
-  count = var.cloud_provider == "kob" ? 0 : (var.workload_scheduler_deploy == true ? 1 : 0)
+module "chart_cosmotech_kubernetes_workload_scaler" {
+  count = var.cloud_provider == "kob" ? 0 : (var.chart_cosmotech_kubernetes_workload_scaler_deploy == true ? 1 : 0)
 
-  source = "./modules/workload_scheduler"
+  source = "./modules/chart_cosmotech_kubernetes_workload_scaler"
 
   namespace                  = "default"
   chart_repository           = var.image_registry

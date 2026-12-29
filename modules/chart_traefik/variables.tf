@@ -18,6 +18,14 @@ variable "traefik_image_tag" {
   type = string
 }
 
+variable "generic_shell_image_name" {
+  type = string
+}
+
+variable "generic_shell_image_tag" {
+  type = string
+}
+
 variable "chart_repository" {
   type = string
 }
@@ -39,3 +47,15 @@ variable "platform_lb_ip" {
 }
 
 variable "lb_annotations" {}
+
+variable "cloud_provider" {
+  type = string
+}
+
+variable "cluster_domain" {
+  type = string
+}
+
+variable "certificate_email" {
+  type = string
+}

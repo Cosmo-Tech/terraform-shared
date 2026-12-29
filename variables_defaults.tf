@@ -1,18 +1,18 @@
 ## This file allows to fix defaults values, and also allow to override them from terraform.tfvars, CLI arguments or TF_VAR env variables.
 
 
-## cert-manager
-variable "cert_manager_deploy" { default = true }
-variable "cert_manager_chart_name" { default = "cert-manager" }
-variable "cert_manager_chart_tag" { default = "1.5.14" }
-variable "cert_manager_image_tag" { default = "1.21.1" }
+# ## cert-manager
+# variable "cert_manager_deploy" { default = true }
+# variable "cert_manager_chart_name" { default = "cert-manager" }
+# variable "cert_manager_chart_tag" { default = "1.5.14" }
+# variable "cert_manager_image_tag" { default = "1.21.1" }
 
 
 ## Traefik
 variable "traefik_deploy" { default = true }
 variable "traefik_chart_name" { default = "traefik" }
-variable "traefik_chart_tag" { default = "39.0.9" }
-variable "traefik_image_tag" { default = "3.7.1" }
+variable "traefik_chart_tag" { default = "43.4.0" }
+variable "traefik_image_tag" { default = "3.8.3" }
 
 
 ## CloudNative-PG ("cnpg", = PostgreSQL)
@@ -65,7 +65,7 @@ variable "kws_image_tag" { default = "0.0.7" }
 variable "kws_scale_down_schedule" { default = "0 21 * * 1-5" } # Stop monday-friday at 21:00
 variable "kws_scale_up_schedule" { default = "0 07 * * 1-5" }   # Start monday-friday at 07:00
 variable "kws_timezone" { default = "Europe/Paris" }
-variable "workload_scheduler_deploy" { default = true }
+variable "chart_cosmotech_kubernetes_workload_scaler_deploy" { default = true }
 variable "chart_prefix_product" { default = "product-charts" }
 
 ## Global
@@ -82,8 +82,8 @@ variable "generic_shell_image_name" { default = "os-shell-iamguarded" }
 variable "generic_shell_image_tag" { default = "latest" }
 
 locals {
-  module_storage_kob_tag = "0.2.0"
-  module_storage_azure_tag  = "0.3.0"
-  module_storage_aws_tag    = "main"
-  module_storage_gcp_tag    = "main"
+  module_storage_kob_tag   = "0.2.0"
+  module_storage_azure_tag = "0.3.0"
+  module_storage_aws_tag   = "main"
+  module_storage_gcp_tag   = "main"
 }
