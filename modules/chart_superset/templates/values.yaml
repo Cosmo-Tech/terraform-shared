@@ -61,7 +61,7 @@ redis:
     pullPolicy: IfNotPresent
   master:
     nodeSelector:
-      "cosmotech.com/tier": "db"
+      "cosmotech.com/tier": "services"
     tolerations:
       - effect: NoSchedule
         key: vendor

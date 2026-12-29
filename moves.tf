@@ -38,3 +38,12 @@ moved {
   from = module.workload_scheduler
   to   = module.workload_scheduler[0]
 }
+
+
+
+# Since 3.0.0
+moved {
+  from = module.workload_scheduler[0]
+  to   = module.chart_cosmotech_kubernetes_workload_scaler[0]
+}
+

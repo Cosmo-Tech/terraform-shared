@@ -23,7 +23,7 @@ master:
     type: ClusterIP
     port: 6379
   nodeSelector:
-    "cosmotech.com/tier": "db"
+    "cosmotech.com/tier": "services"
   tolerations:
     - key: "vendor"
       operator: "Equal"

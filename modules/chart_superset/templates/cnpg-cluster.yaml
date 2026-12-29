@@ -20,7 +20,7 @@ spec:
     size: "${PERSISTENCE_SIZE}Gi"
   affinity:
     nodeSelector:
-      cosmotech.com/tier: db
+      cosmotech.com/tier: services
 
     tolerations:
       - key: vendor

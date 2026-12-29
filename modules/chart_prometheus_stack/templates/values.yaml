@@ -9,7 +9,7 @@ alertmanager:
         value: "cosmotech"
         effect: "NoSchedule"
     nodeSelector:
-      "cosmotech.com/tier": "monitoring"
+      "cosmotech.com/tier": "services"
     resources:
       limits:
         cpu: 1
@@ -65,10 +65,7 @@ grafana:
     path: "/monitoring"
     hosts:
       - ${CLUSTER_DOMAIN}
-    tls:
-      - secretName: "letsencrypt-prod"
-        hosts:
-          - ${CLUSTER_DOMAIN}
+
   plugins:
     - redis-datasource
   additionalDataSources:
@@ -149,7 +146,7 @@ grafana:
       value: "cosmotech"
       effect: "NoSchedule"
   nodeSelector:
-    "cosmotech.com/tier": "monitoring"
+    "cosmotech.com/tier": "services"
 
 prometheus:
   enabled: true
@@ -183,7 +180,7 @@ prometheus:
         value: "cosmotech"
         effect: "NoSchedule"
     nodeSelector:
-      "cosmotech.com/tier": "monitoring"
+      "cosmotech.com/tier": "services"
     initContainers:
       - name: volume-permissions
         image: "${IMAGE_REGISTRY}/${IMAGE_REPOSITORY_PREFIX}/${GENERIC_SHELL_IMAGE_NAME}:${GENERIC_SHELL_IMAGE_TAG}"
@@ -218,7 +215,7 @@ kube-state-metrics:
       value: "cosmotech"
       effect: "NoSchedule"
   nodeSelector:
-    "cosmotech.com/tier": "monitoring"
+    "cosmotech.com/tier": "services"
 
 prometheusOperator:
   image:
@@ -231,7 +228,7 @@ prometheusOperator:
       value: "cosmotech"
       effect: "NoSchedule"
   nodeSelector:
-    "cosmotech.com/tier": "monitoring"
+    "cosmotech.com/tier": "services"
   prometheusConfigReloader:
     image:
       registry: ${IMAGE_REGISTRY}
@@ -245,7 +242,7 @@ prometheusOperator:
           value: "cosmotech"
           effect: "NoSchedule"
       nodeSelector:
-        "cosmotech.com/tier": "monitoring"
+        "cosmotech.com/tier": "services"
       image:
         registry: ${IMAGE_REGISTRY}
         repository: ${IMAGE_REPOSITORY_PREFIX}/kube-webhook-certgen
@@ -258,13 +255,16 @@ prometheus-node-exporter:
     repository: ${IMAGE_REPOSITORY_PREFIX}/prometheus-node-exporter
     tag: latest
     distroless: false
+  hostRootFsMount:
+    enabled: true
+    mountPropagation: None
   tolerations:
     - key: "vendor"
       operator: "Equal"
       value: "cosmotech"
       effect: "NoSchedule"
   # nodeSelector:
-  #   "cosmotech.com/tier": "monitoring"
+  #   "cosmotech.com/tier": "services"
 
 defaultRules:
   create: true

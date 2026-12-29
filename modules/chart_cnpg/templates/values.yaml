@@ -1,11 +1,3 @@
-image:
-  repository: ${IMAGE_REGISTRY}/${IMAGE_REPOSITORY_PREFIX}/cloudnative-pg-fips
-  tag: ${CNPG_IMAGE_TAG}
-  pullPolicy: IfNotPresent
-
-imagePullSecrets:
-  - name: ${IMAGE_REGISTRY_AUTH_SECRET}
-
 config:
   clusterWide: true
 
@@ -23,3 +15,28 @@ webhook:
 
 crds:
   create: true
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+nodeSelector:
+  cosmotech.com/tier: services
+
+tolerations:
+  - key: vendor
+    operator: Equal
+    value: cosmotech
+    effect: NoSchedule
+
+image:
+  repository: ${IMAGE_REGISTRY}/${IMAGE_REPOSITORY_PREFIX}/cloudnative-pg-fips
+  tag: ${CNPG_IMAGE_TAG}
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ${IMAGE_REGISTRY_AUTH_SECRET}

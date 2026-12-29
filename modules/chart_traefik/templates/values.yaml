@@ -5,8 +5,8 @@ ingressClass:
 
 service:
   enabled: true
-  type: LoadBalancer
   spec:
+    type: LoadBalancer
     loadBalancerIP: ${PLATFORM_LB_IP}
   annotations: {}
   labels:
@@ -28,10 +28,15 @@ ports:
     expose:
       default: true
 
-tlsStore:
-  default:
-    defaultCertificate:
-      secretName: letsencrypt-prod
+persistence:
+  enabled: false
+
+podSecurityContext:
+  runAsGroup: 65532
+  runAsNonRoot: true
+  runAsUser: 65532
+  seccompProfile:
+    type: RuntimeDefault
 
 additionalArguments:
   - "--ping=true"
@@ -42,28 +47,82 @@ additionalArguments:
   - "--entryPoints.websecure.transport.respondingTimeouts.writeTimeout=300s"
   - "--entryPoints.websecure.transport.respondingTimeouts.idleTimeout=300s"
 
-logs:
-  general:
-    level: INFO
+log:
+  level: INFO
 
 deployment:
   enabled: true
   replicas: 1
-  # nodeSelector:
-  #   cosmotech.com/tier: services
-  # tolerations:
-  #   - key: vendor
-  #     operator: Equal
-  #     value: cosmotech
-  #     effect: NoSchedule
-  #   - key: cosmotech.com/tier
-  #     operator: Equal
-  #     value: services
-  #     effect: NoSchedule
   podLabels:
     networking/traffic-allowed: "yes"
   imagePullSecrets:
-  - name: ${IMAGE_REGISTRY_AUTH_SECRET}
+    - name: ${IMAGE_REGISTRY_AUTH_SECRET}
+  initContainers:
+    - name: acme-restore
+      image: ${IMAGE_REGISTRY}/${IMAGE_REPOSITORY_PREFIX}/${GENERIC_SHELL_IMAGE_NAME}:${GENERIC_SHELL_IMAGE_TAG}
+      imagePullPolicy: IfNotPresent
+      command:
+        - /bin/sh
+        - -c
+        - |
+          set -eu
+          TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+          CA=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          API="https://kubernetes.default.svc/api/v1/namespaces/${NAMESPACE}/secrets/traefik-acme"
+          B64=$(curl -fsS --cacert "$CA" -H "Authorization: Bearer $TOKEN" "$API" \
+            | sed -n 's/.*"acme.json"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+          if [ -n "$B64" ]; then
+            printf '%s' "$B64" | base64 -d > /data/acme.json
+            echo "[acme-restore] restored acme.json from secret traefik-acme"
+          else
+            touch /data/acme.json
+            echo "[acme-restore] initialized empty acme.json"
+          fi
+          chmod 600 /data/acme.json
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  additionalContainers:
+    - name: acme-sync
+      image: ${IMAGE_REGISTRY}/${IMAGE_REPOSITORY_PREFIX}/${GENERIC_SHELL_IMAGE_NAME}:${GENERIC_SHELL_IMAGE_TAG}
+      imagePullPolicy: IfNotPresent
+      command:
+        - /bin/sh
+        - -c
+        - |
+          set -eu
+          TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+          CA=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          API="https://kubernetes.default.svc/api/v1/namespaces/${NAMESPACE}/secrets/traefik-acme"
+          LAST_HASH=""
+          while true; do
+            if [ -s /data/acme.json ]; then
+              HASH=$(sha256sum /data/acme.json)
+              if [ "$HASH" != "$LAST_HASH" ]; then
+                B64=$(base64 /data/acme.json | tr -d '\n')
+                if curl -fsS --cacert "$CA" \
+                  -X PATCH \
+                  -H "Authorization: Bearer $TOKEN" \
+                  -H "Content-Type: application/strategic-merge-patch+json" \
+                  -d "{\"data\":{\"acme.json\":\"$B64\"}}" \
+                  "$API" >/dev/null; then
+                  LAST_HASH="$HASH"
+                  echo "[acme-sync] synced acme.json to secret traefik-acme"
+                fi
+              fi
+            fi
+            sleep 30
+          done
+      volumeMounts:
+        - name: data
+          mountPath: /data
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi
 
 resources:
   limits:
@@ -72,8 +131,10 @@ resources:
   requests:
     cpu: 200m
     memory: 256Mi
+
 nodeSelector:
   cosmotech.com/tier: services
+
 tolerations:
   - key: vendor
     operator: Equal

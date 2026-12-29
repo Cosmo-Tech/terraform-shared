@@ -52,7 +52,7 @@ registry:
       pullPolicy: IfNotPresent
     resourcesPreset: "nano"
   nodeSelector:
-    "cosmotech.com/tier": "db"
+    "cosmotech.com/tier": "services"
   tolerations:
     - key: vendor
       operator: Equal
@@ -116,7 +116,7 @@ jobservice:
     tag: ${HARBOR_IMAGE_TAG}
     pullPolicy: IfNotPresent
   nodeSelector:
-    "cosmotech.com/tier": "db"
+    "cosmotech.com/tier": "services"
   tolerations:
     - key: vendor
       operator: Equal
